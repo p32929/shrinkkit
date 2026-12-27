@@ -1,5 +1,5 @@
 /* ShrinkKit service worker — precache the app shell so it runs with no network at all. */
-const CACHE = 'shrinkkit-v2';
+const CACHE = 'shrinkkit-v3';
 const SHELL = [
   './',
   './index.html',

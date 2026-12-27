@@ -11,6 +11,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Links to Blackline, the companion redaction tool, and its redaction guides, on the page and in the README.
 - A White-Label license, offered in the README and in the page's FAQ.
 
+### Fixed
+
+- A photo that could not get smaller came back as the original file with its EXIF and GPS data still inside. It now comes back with the same pixels and the metadata cut out.
+- Dropping a folder on the page added nothing. It now adds every image inside, sub-folders too.
+- "Inspect metadata" called WebP and other files clean without reading them. It now reads WebP, and says so when it cannot read a file.
+- Safari cannot write WebP, so files named `.webp` were really PNG. It now gives JPEG or PNG with the right name.
+- Transparent images turned black when saved as JPEG. They now get a white background.
+- Two images with the same final name could overwrite each other in the ZIP.
+- Settings are remembered from the moment Pro is activated, not only after a reload.
+- The buy links open the checkout with the right plan already chosen.
+- The page called the source MIT; it is source-available.
+
 ### Changed
 
 - The license changed from MIT to source-available: free to read the code and to use the hosted tool for up to 20 images per batch.

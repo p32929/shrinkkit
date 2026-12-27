@@ -160,7 +160,7 @@ footer a{color:var(--dim)}
 
 <div class="pro">
   <h3>ShrinkKit Pro — <span id="price">$9</span>, one payment, yours forever</h3>
-  <p style="color:var(--dim);font-size:14px">The free version does <b id="lim2">5</b> images per batch. Pro removes the limit.</p>
+  <p style="color:var(--dim);font-size:14px">The free version does <b id="lim2">20</b> images per batch. Pro removes the limit.</p>
   <ul>
     <li><b>Unlimited images per batch</b> — drop 500 at a time</li>
     <li><b>Batch rename</b> with <code>{name}</code> <code>{n}</code> <code>{w}x{h}</code> patterns</li>
@@ -191,23 +191,23 @@ footer a{color:var(--dim)}
 <p>Yes. TinyPNG uploads your files to its servers and puts bulk compression behind a subscription. ShrinkKit does the same job locally, for free up to 20 images at a time, and never sees your files at all. It is also a bulk alternative to Squoosh, which is excellent but compresses one image at a time.</p>
 
 <h3>Does it remove EXIF and GPS location data from photos?</h3>
-<p>Yes, as a side effect of how it works. Re-encoding through Canvas produces a fresh file containing only pixels, so every EXIF, GPS and XMP metadata block is dropped. That means the coordinates of where a phone photo was taken do not travel with it when you share it.</p>
+<p>Yes. Re-encoding through Canvas produces a fresh file containing only pixels, so every EXIF, GPS and XMP metadata block is dropped. If a photo is already as small as it gets, ShrinkKit keeps its pixels as they are and cuts the metadata out of the file instead. That means the coordinates of where a phone photo was taken do not travel with it when you share it.</p>
 <p><a href="./exif/">More on what is hidden inside your photos and how to check it →</a></p>
 
 <h3>How do I see what metadata a photo is carrying?</h3>
 <p>Press <b>Inspect metadata</b> after adding your images. ShrinkKit reads the EXIF block out of each file in your browser and shows you exactly what is in it &mdash; camera make and model, lens, body serial number, owner name, the software that touched it, the original date and time, and the GPS latitude and longitude with a map link if the photo is geotagged. It also reports XMP blocks and PNG text chunks. Nothing is uploaded; the parser runs on the bytes sitting on your own machine. This is free and unlimited, because knowing what you are about to share should not cost anything.</p>
 
 <h3>What formats can it output?</h3>
-<p>WebP, JPEG and PNG, or keep whatever the original was. WebP normally gives the smallest file at the same visual quality. ShrinkKit never hands back a file larger than the one you gave it — if compression would make it bigger, you keep the original.</p>
+<p>WebP, JPEG and PNG, or keep whatever the original was. WebP normally gives the smallest file at the same visual quality. If you keep the same format and size, ShrinkKit never hands back a larger file: when compression would make it bigger, you keep your original pixels, minus the metadata. Changing the format can make some files larger. For an animated GIF you get the first frame only. Safari cannot write WebP, so there you get JPEG or PNG instead.</p>
 
 <h3>Is it free?</h3>
-<p>The tool is free for 20 images per batch, with no signup and no account. <a href="https://p32929.gumroad.com/l/shrinkkit">ShrinkKit Pro</a> is a single $9 payment, no subscription, that removes the batch limit, adds batch rename patterns and remembers your settings. One licence works on every device you own.</p>
+<p>The tool is free for 20 images per batch, with no signup and no account. <a href="https://p32929.gumroad.com/l/shrinkkit?option=orsuZN--Fe8uHQTfQSJhyg%3D%3D&amp;wanted=true">ShrinkKit Pro</a> is a single $9 payment, no subscription, that removes the batch limit, adds batch rename patterns and remembers your settings. One licence works on every device you own.</p>
 
 <h3>Can I self-host it?</h3>
 <p>Yes. It is one HTML file — clone <a href="https://github.com/p32929/shrinkkit">the repository</a> and open <code>index.html</code>, or drop it on any static host. The source is published so you can read every line before trusting it with your photos, which is rather the point.</p>
 
 <h3>Can I white-label or resell this?</h3>
-<p>Yes — a separate <a href="https://p32929.gumroad.com/l/shrinkkit">White-Label Source License ($1,499, one payment)</a> grants full commercial rights to rebrand it under your own name, embed it in your own product, or resell it to your clients, with no attribution and no revenue share. The free MIT source lets you self-host this exact copy; the white-label license is for turning it into your own product.</p>
+<p>Yes — a separate <a href="https://p32929.gumroad.com/l/shrinkkit?option=V8Ua7SygO6XbZd8_Vdu_qw%3D%3D&amp;wanted=true">White-Label Source License ($1,499, one payment)</a> grants full commercial rights to rebrand it under your own name, embed it in your own product, or resell it to your clients, with no attribution and no revenue share. The public source is there to read and to run for yourself (see the <a href="https://github.com/p32929/shrinkkit/blob/master/LICENSE">licence</a>); the white-label license is for turning it into your own product.</p>
 </section>
 
 <footer>
@@ -221,7 +221,8 @@ footer a{color:var(--dim)}
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
 const GUMROAD_PRODUCT_ID = "z8Jx9SSgKRpdWghn07Hxxg==";
-const BUY_URL = "https://p32929.gumroad.com/l/shrinkkit";
+// option = the Pro version on Gumroad, wanted = go straight to checkout with it chosen
+const BUY_URL = "https://p32929.gumroad.com/l/shrinkkit?option=orsuZN--Fe8uHQTfQSJhyg%3D%3D&wanted=true";
 const FREE_LIMIT = 20;
 
 const $ = id => document.getElementById(id);
@@ -247,7 +248,7 @@ async function verify(key){
   const r = await fetch('https://api.gumroad.com/v2/licenses/verify',{method:'POST',body});
   const j = await r.json().catch(()=>({}));
   const p = j.purchase || {};
-  return !!j.success && !p.refunded && !p.chargebacked && !p.disputed;
+  return !!j.success && !p.refunded && !p.chargebacked && (!p.disputed || !!p.dispute_won);
 }
 $('act').onclick = async () => {
   const key = $('lic').value.trim();
@@ -271,7 +272,32 @@ const drop = $('drop');
 drop.onclick = () => $('file').click();
 drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
 drop.ondragleave = () => drop.classList.remove('over');
-drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); add(e.dataTransfer.files); };
+drop.ondrop = async e => {
+  e.preventDefault(); drop.classList.remove('over');
+  // both lists are emptied by the browser after the first await, so copy them now
+  const plain = [...e.dataTransfer.files];
+  const entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if(!entries.some(x => x.isDirectory)) return add(plain);
+  $('stat').textContent = 'Reading folder…';
+  add(await walk(entries));
+};
+async function walk(entries){
+  const out = [];
+  for(const en of entries){
+    try{
+      if(en.isFile) out.push(await new Promise((ok, no) => en.file(ok, no)));
+      else{
+        const rd = en.createReader();
+        for(;;){   // readEntries hands over at most 100 at a time
+          const part = await new Promise((ok, no) => rd.readEntries(ok, no));
+          if(!part.length) break;
+          out.push(...await walk(part));
+        }
+      }
+    }catch(err){ /* unreadable file: skip it, keep the rest */ }
+  }
+  return out;
+}
 $('file').onchange = e => add(e.target.files);
 
 function add(list){
@@ -303,6 +329,84 @@ function outName(file, type, i, w, h){
   return n + '.' + ext;
 }
 
+// Safari cannot encode WebP: toBlob silently returns a PNG instead
+let webp;
+const canWebP = () => webp ??= new Promise(res => {
+  const c = document.createElement('canvas'); c.width = c.height = 1;
+  c.toBlob(b => res(!!b && b.type === 'image/webp'), 'image/webp');
+});
+
+/* ---------- strip metadata without re-encoding ----------
+   Returns the same picture without EXIF, GPS, XMP, IPTC, comments or anything after the
+   end of the image. Keeps the colour profile and rotation. null = not a file we can clean. */
+function stripMeta(u){
+  const dv = new DataView(u.buffer, u.byteOffset, u.length), parts = [];
+  const tag = (o, n) => String.fromCharCode(...u.subarray(o, o + n));
+  const join = () => {
+    const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+    let at = 0; for(const p of parts){ out.set(p, at); at += p.length; }
+    return out;
+  };
+  try{
+    if(dv.getUint16(0) === 0xFFD8){
+      parts.push(u.subarray(0, 2));
+      const turn = (parseJPEG(u.slice().buffer) || {}).Orientation;
+      let o = 2, turned = !(turn > 1 && turn < 9);
+      while(o + 1 < u.length){
+        if(u[o] !== 0xFF) return null;
+        const m = u[o+1];
+        if(m === 0xFF){ o++; continue; }
+        if(m === 0xD9){ parts.push(u.subarray(o, o + 2)); return join(); }
+        const end = o + 2 + dv.getUint16(o + 2);
+        // APP0 = JFIF, APP14 = Adobe colour, APP2 = colour profile; every other APPn and comments go
+        const keep = !(m >= 0xE1 && m <= 0xEF || m === 0xFE) || m === 0xEE || (m === 0xE2 && tag(o + 4, 11) === 'ICC_PROFILE');
+        if(keep){
+          if(!turned && m !== 0xE0){  // smallest possible EXIF block: rotation only
+            parts.push(Uint8Array.of(0xFF,0xE1,0,34, 69,120,105,102,0,0, 77,77,0,42,0,0,0,8, 0,1, 1,18,0,3,0,0,0,1,0,turn,0,0, 0,0,0,0));
+            turned = true;
+          }
+          parts.push(u.subarray(o, end));
+        }
+        o = end;
+        if(m === 0xDA){  // picture data runs until the next real marker
+          const s = o;
+          while(o + 1 < u.length && !(u[o] === 0xFF && u[o+1] !== 0 && u[o+1] !== 0xFF && !(u[o+1] >= 0xD0 && u[o+1] <= 0xD7))) o++;
+          parts.push(u.subarray(s, o));
+        }
+      }
+      return null;  // no end marker: damaged file
+    }
+    if(dv.getUint32(0) === 0x89504E47){
+      parts.push(u.subarray(0, 8));
+      for(let o = 8; o < u.length;){
+        const t = tag(o + 4, 4), end = o + 12 + dv.getUint32(o);
+        if(end > u.length) return null;
+        if(!['eXIf','tEXt','iTXt','zTXt','tIME'].includes(t)) parts.push(u.subarray(o, end));
+        if(t === 'IEND') return join();
+        o = end;
+      }
+      return null;
+    }
+    if(tag(0, 4) === 'RIFF' && tag(8, 4) === 'WEBP'){
+      parts.push(u.slice(0, 12));
+      const stop = Math.min(u.length, 8 + dv.getUint32(4, true));
+      for(let o = 12; o + 8 <= stop;){
+        const t = tag(o, 4), n = dv.getUint32(o + 4, true), end = o + 8 + n + (n & 1);
+        if(end > u.length) return null;
+        if(t !== 'EXIF' && t !== 'XMP '){
+          const c = u.slice(o, end);
+          if(t === 'VP8X') c[8] &= ~0x0C;  // clear the "has EXIF / has XMP" flags
+          parts.push(c);
+        }
+        o = end;
+      }
+      const out = join(); new DataView(out.buffer).setUint32(4, out.length - 8, true);
+      return out;
+    }
+  }catch(e){}
+  return null;
+}
+
 async function shrink(file, i){
   const bmp = await createImageBitmap(file);
   const max = parseInt($('mw').value,10) || 0;
@@ -315,16 +419,20 @@ async function shrink(file, i){
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const ctx = c.getContext('2d');
-  ctx.drawImage(bmp, 0, 0, w, h);
-  bmp.close && bmp.close();
-
   let type = $('fmt').value;
   if(type === 'keep') type = ['image/jpeg','image/png','image/webp'].includes(file.type) ? file.type : 'image/jpeg';
+  if(type === 'image/webp' && !await canWebP()) type = file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png';
+  if(type === 'image/jpeg'){ ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }  // JPEG has no transparency
+  ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close && bmp.close();
   const q = parseInt($('q').value,10)/100;
   let blob = await new Promise(res => c.toBlob(res, type, q));
 
-  // never hand back something bigger than what came in
-  if(blob && blob.size >= file.size && w === ow && type === file.type) blob = file;
+  // no gain: keep the original pixels, but never the original metadata
+  if(blob && blob.size >= file.size && w === ow && type === file.type){
+    const clean = stripMeta(new Uint8Array(await file.arrayBuffer()));
+    if(clean && clean.length <= blob.size) blob = new Blob([clean], {type});
+  }
   return {name: outName(file, type, i, w, h), blob, before: file.size, after: blob.size};
 }
 
@@ -341,7 +449,7 @@ $('go').onclick = async () => {
     results.push(r); tb += r.before; ta += r.after;
     const pct = r.blob ? Math.round((1 - r.after/r.before)*100) : 0;
     const row = document.createElement('tr');
-    row.innerHTML = `<td class="name" title="${r.name}">${r.name}</td><td>${kb(r.before)}</td>`+
+    row.innerHTML = `<td class="name" title="${esc(r.name)}">${esc(r.name)}</td><td>${kb(r.before)}</td>`+
       `<td>${r.blob ? kb(r.after) : '—'}</td>`+
       `<td class="save${pct>0?'':' bad'}">${r.blob ? (pct>0?'−'+pct+'%':'no gain') : 'failed'}</td>`+
       `<td>${r.blob ? '<a href="#" data-i="'+(results.length-1)+'">download</a>' : ''}</td>`;
@@ -370,12 +478,12 @@ function save(blob, name){
 $('zip').onclick = async () => {
   $('zip').disabled = true; $('stat').textContent = 'Packing ZIP…';
   const z = new JSZip();
-  const used = {};
+  const used = new Set();
   for(const r of results){
     if(!r.blob) continue;
     let n = r.name;
-    if(used[n]) n = n.replace(/(\.[^.]+)$/, `-${used[r.name]}$1`);
-    used[r.name] = (used[r.name]||1) + 1;
+    for(let k = 2; used.has(n.toLowerCase()); k++) n = r.name.replace(/(\.[^.]+)$/, `-${k}$1`);
+    used.add(n.toLowerCase());
     z.file(n, r.blob);
   }
   const out = await z.generateAsync({type:'blob'});
@@ -387,7 +495,7 @@ $('zip').onclick = async () => {
 $('clr').onclick = () => {
   files.length = 0; results = [];
   $('rows').innerHTML = ''; $('tbl').classList.add('hide');
-  $('stat').textContent = ''; $('zip').disabled = true;
+  $('stat').textContent = ''; $('zip').disabled = true; $('metaout').classList.add('hide');
   $('file').value = '';
   render();
 };
@@ -395,10 +503,12 @@ $('clr').onclick = () => {
 $('q').oninput = e => $('qv').textContent = e.target.value + '%';
 
 /* remembered settings — a Pro nicety */
+// listeners are always on, so settings are remembered from the moment a key is activated
+for(const id of ['fmt','q','mw','rn'])
+  $(id).addEventListener('change', e => { if(pro) localStorage.setItem('sk_'+id, e.target.value); });
 if(pro){
   for(const id of ['fmt','q','mw','rn']){
     const v = localStorage.getItem('sk_'+id); if(v !== null) $(id).value = v;
-    $(id).addEventListener('change', e => localStorage.setItem('sk_'+id, e.target.value));
   }
   $('qv').textContent = $('q').value + '%';
 }
@@ -437,6 +547,21 @@ function readIFD(dv,tiff,off,le,tags,out,sub){
 function dms(a,ref){ if(!Array.isArray(a)||a.length<3) return null;
   let d=a[0]+a[1]/60+a[2]/3600; if(ref==='S'||ref==='W') d=-d; return d; }
 
+function readTiff(dv,tiff,out){
+  const le=dv.getUint16(tiff)===0x4949;
+  const ifd0=tiff+dv.getUint32(tiff+4,le);
+  const sub={};
+  readIFD(dv,tiff,ifd0,le,TAGS0,out,sub);
+  if(sub[0x8769]) readIFD(dv,tiff,sub[0x8769],le,TAGSE,out,null);
+  if(sub[0x8825]){ const g={}; readIFD(dv,tiff,sub[0x8825],le,TAGSG,g,null);
+    const lat=dms(g._lat,g._latref), lon=dms(g._lon,g._lonref);
+    if(lat!==null&&lon!==null){ out._gpslat=lat; out._gpslon=lon; }
+    if(g._alt!==undefined) out['GPS altitude']=(Array.isArray(g._alt)?g._alt[0]:g._alt).toFixed(1)+' m';
+    if(g._gpsdate) out['GPS date (UTC)']=g._gpsdate;
+    if(Array.isArray(g._gpstime)) out['GPS time (UTC)']=g._gpstime.map(x=>String(Math.round(x)).padStart(2,'0')).join(':');
+    if(g['GPS processing method']) out['GPS method']=g['GPS processing method'];
+  }
+}
 function parseJPEG(buf){
   const dv=new DataView(buf); const out={}; let xmp=0;
   if(dv.getUint16(0)!==0xFFD8) return null;
@@ -449,19 +574,7 @@ function parseJPEG(buf){
       let sig=''; for(let k=0;k<6&&o+4+k<dv.byteLength;k++) sig+=String.fromCharCode(dv.getUint8(o+4+k));
       if(sig.slice(0,4)==='Exif'){
         const tiff=o+10;
-        const le=dv.getUint16(tiff)===0x4949;
-        const ifd0=tiff+dv.getUint32(tiff+4,le);
-        const sub={};
-        readIFD(dv,tiff,ifd0,le,TAGS0,out,sub);
-        if(sub[0x8769]) readIFD(dv,tiff,sub[0x8769],le,TAGSE,out,null);
-        if(sub[0x8825]){ const g={}; readIFD(dv,tiff,sub[0x8825],le,TAGSG,g,null);
-          const lat=dms(g._lat,g._latref), lon=dms(g._lon,g._lonref);
-          if(lat!==null&&lon!==null){ out._gpslat=lat; out._gpslon=lon; }
-          if(g._alt!==undefined) out['GPS altitude']=(Array.isArray(g._alt)?g._alt[0]:g._alt).toFixed(1)+' m';
-          if(g._gpsdate) out['GPS date (UTC)']=g._gpsdate;
-          if(Array.isArray(g._gpstime)) out['GPS time (UTC)']=g._gpstime.map(x=>String(Math.round(x)).padStart(2,'0')).join(':');
-          if(g['GPS processing method']) out['GPS method']=g['GPS processing method'];
-        }
+        readTiff(dv,tiff,out);
       } else if(sig.slice(0,4)==='http') xmp+=len;
     }
     o+=2+len;
@@ -481,8 +594,24 @@ function parsePNG(buf){
       let val=''; for(let j=k+1;j<Math.min(len,k+160);j++){const c=u8[o+8+j]; if(c>=32)val+=String.fromCharCode(c);}
       if(key) out['PNG text: '+key]=val.trim()||'(binary)';
     }
-    if(t==='eXIf') out['PNG eXIf chunk']=len+' bytes present';
+    if(t==='eXIf'){ out['PNG eXIf chunk']=len+' bytes present'; try{ readTiff(dv,o+8,out); }catch(e){} }
     o+=12+len;
+  }
+  return out;
+}
+function parseWebP(buf){
+  const dv=new DataView(buf), u8=new Uint8Array(buf), out={};
+  const tag=o=>String.fromCharCode(...u8.subarray(o,o+4));
+  if(tag(0)!=='RIFF'||tag(8)!=='WEBP') return null;
+  for(let o=12;o+8<=dv.byteLength;){
+    const t=tag(o), n=dv.getUint32(o+4,true);
+    if(t==='EXIF'){
+      out['EXIF block']=n+' bytes present';
+      const pre=tag(o+8)==='Exif'?6:0;  // some writers keep the JPEG-style prefix
+      try{ readTiff(dv,o+8+pre,out); }catch(e){}
+    }
+    if(t==='XMP ') out['XMP block']=n+' bytes present';
+    o+=8+n+(n&1);
   }
   return out;
 }
@@ -493,16 +622,16 @@ function fmtv(k,v){
   if(Array.isArray(v)) return v.map(x=>typeof x==='number'?(+x.toFixed(4)):x).join(', ');
   return String(v);
 }
-const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 $('meta').onclick = async () => {
   const box=$('metaout'); box.innerHTML=''; box.classList.remove('hide');
   for(const f of files){
     const buf=await f.arrayBuffer();
     let d=null;
-    try{ d = f.type==='image/png' ? parsePNG(buf) : parseJPEG(buf); }catch(e){ d=null; }
+    try{ d = parseJPEG(buf) || parsePNG(buf) || parseWebP(buf); }catch(e){ d=null; }
     const card=document.createElement('div'); card.className='mcard';
     let html='<h4>'+esc(f.name)+'</h4>';
-    if(d===null) html+='<p class="clean">No EXIF or PNG text container in this file &mdash; nothing to read.</p>';
+    if(d===null) html+='<p class="err">ShrinkKit cannot read metadata in this kind of file, so it may still carry some. Compress it to get a clean copy.</p>';
     else{
       const rows=[];
       if(d._gpslat!==undefined){

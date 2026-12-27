@@ -17,8 +17,8 @@ Squoosh does one image at a time. TinyPNG uploads your files to somebody else's 
 2. WebP / JPEG / PNG output, or keep the original format
 3. Quality slider, optional max width/height resize
 4. **Inspect metadata before you share** — one click reads the EXIF block out of every file in your browser and shows camera make/model, lens, body serial number, owner name, editing software, original timestamp and **GPS latitude/longitude with a map link**. Also reports XMP blocks and PNG text chunks. Free and unlimited.
-5. **Strips EXIF and GPS metadata** — canvas re-encoding drops every metadata block, so location data in your photos never leaves with them
-6. Never returns a file bigger than the one you gave it
+5. **Strips EXIF and GPS metadata** — canvas re-encoding drops every metadata block; a photo that cannot get smaller keeps its pixels and has the metadata cut out
+6. Keep the same format and size, and you never get a file bigger than the one you gave it
 7. One HTML file. No build step, no framework, no tracking, no analytics.
 8. **Installable PWA** — install it from the browser and it keeps working with no network at all, because there is no server to talk to
 
@@ -26,12 +26,12 @@ Squoosh does one image at a time. TinyPNG uploads your files to somebody else's 
 
 The free version compresses **20 images per batch** — enough to try it properly.
 
-**[ShrinkKit Pro](https://p32929.gumroad.com/l/shrinkkit)** — one payment, no subscription:
+**[ShrinkKit Pro](https://p32929.gumroad.com/l/shrinkkit?option=orsuZN--Fe8uHQTfQSJhyg%3D%3D&wanted=true)** — one payment, no subscription:
 1. Unlimited images per batch
 2. Batch rename patterns: `{name}` `{n}` `{w}x{h}`
 3. Settings remembered between visits
 
-Building something in this space and want to skip writing your own compressor? **[White-Label Source License — $1,499](https://p32929.gumroad.com/l/shrinkkit)**: full source, rebrand it under your own name, resell it as your own product.
+Building something in this space and want to skip writing your own compressor? **[White-Label Source License — $1,499](https://p32929.gumroad.com/l/shrinkkit?option=V8Ua7SygO6XbZd8_Vdu_qw%3D%3D&wanted=true)**: full source, rebrand it under your own name, resell it as your own product.
 
 ## Self-host it
 
