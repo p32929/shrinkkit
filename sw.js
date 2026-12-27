@@ -1,5 +1,5 @@
 /* ShrinkKit service worker — precache the app shell so it runs with no network at all. */
-const CACHE = 'shrinkkit-v3';
+const CACHE = 'shrinkkit-v4';
 const SHELL = [
   './',
   './index.html',
@@ -10,7 +10,8 @@ const SHELL = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // 'reload' skips the browser's own cache, or a page up to 10 minutes old gets stored as the new one
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
